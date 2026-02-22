@@ -8,40 +8,71 @@
   body {
     margin: 0;
     font-family: Arial, sans-serif;
-    color: white;
     background: url('background.jpg') no-repeat center center fixed;
     background-size: cover;
     text-align: center;
+    color: black;
   }
+
+  /* Overlay for navigation stages */
+  #overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(255, 255, 255, 0.5);
+    z-index: 1;
+  }
+
   #game-container {
+    position: relative;
     padding: 50px;
+    min-height: 100vh;
+    z-index: 2;
   }
+
+  /* Buttons */
   .button {
     padding: 12px 25px;
     margin: 10px;
     font-size: 18px;
     cursor: pointer;
-    background-color: rgba(255,255,255,0.2);
-    border: 1px solid white;
+    background-color: rgba(0,0,0,0.6);
+    border: 1px solid black;
     color: white;
     border-radius: 8px;
+    transition: all 0.2s ease;
   }
   .button:hover {
-    background-color: rgba(255,255,255,0.4);
+    background-color: rgba(0,0,0,0.8);
+    transform: scale(1.05);
   }
+
+  /* Guidance text */
+  #guidance {
+    margin-top: 20px;
+    font-style: italic;
+    font-size: 18px;
+  }
+
+  /* Final Dua */
   #finalDua {
     display: none;
     width: 80%;
     max-width: 600px;
     margin-top: 50px;
+    z-index: 3;
+    position: relative;
   }
 </style>
 </head>
 <body>
 
+<div id="overlay"></div>
+
 <div id="game-container">
   <div id="text"></div>
   <div id="options"></div>
+  <div id="guidance"></div>
   <img id="finalDua" src="dua.png" alt="Final Dua">
 </div>
 
@@ -138,7 +169,7 @@ const stages = [
   },
   // Stage 9 – Evil Illusion
   {
-    text: "Some desires look sinful, Candy… Some intentions are misunderstood.\n\n[Pause]\nUnless they are written by Allah, Candy.",
+    text: "Some desires look sinful, Candy… Some intentions are misunderstood.<br>[Pause]<br>Unless they are written by Allah, Candy.",
     buttons: [{text: "Open it", next: 10}]
   },
   // Stage 10 – Final Dua
@@ -150,20 +181,25 @@ const stages = [
 let currentStage = 0;
 const textDiv = document.getElementById('text');
 const optionsDiv = document.getElementById('options');
+const guidanceDiv = document.getElementById('guidance');
 const finalDua = document.getElementById('finalDua');
 const finalMusic = document.getElementById('finalMusic');
+const overlay = document.getElementById('overlay');
 
 function showStage(stageIndex) {
   const stage = stages[stageIndex];
   textDiv.innerHTML = '';
   optionsDiv.innerHTML = '';
+  guidanceDiv.innerHTML = '';
 
   if(stage.final) {
-    // Final Stage
     finalDua.style.display = 'block';
     finalMusic.play();
-    document.body.style.background = 'black';
+    overlay.style.display = 'none';
     return;
+  } else {
+    overlay.style.display = 'block';
+    finalDua.style.display = 'none';
   }
 
   textDiv.innerHTML = stage.text.replace(/\n/g,'<br>');
@@ -184,16 +220,18 @@ function showStage(stageIndex) {
       button.className = 'button';
       button.innerHTML = opt.text;
       button.onclick = () => {
-        alert(opt.guidance);
-        if(opt.correct) showStage(stage.next);
+        guidanceDiv.innerHTML = opt.guidance;
+        if(opt.correct) {
+          setTimeout(() => showStage(stage.next), 500);
+        }
       };
       optionsDiv.appendChild(button);
     });
   }
 }
 
-showStage(currentStage);
+showStage(0);
 </script>
 
 </body>
-</html>HT
+</html>
