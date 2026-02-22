@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candy's Journey</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    text-align: center;
+  }
+  #game-container {
+    padding: 50px;
+  }
+  .button {
+    padding: 12px 25px;
+    margin: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    background-color: rgba(255,255,255,0.2);
+    border: 1px solid white;
+    color: white;
+    border-radius: 8px;
+  }
+  .button:hover {
+    background-color: rgba(255,255,255,0.4);
+  }
+  #finalDua {
+    display: none;
+    width: 80%;
+    max-width: 600px;
+    margin-top: 50px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div id="text"></div>
+  <div id="options"></div>
+  <img id="finalDua" src="dua.png" alt="Final Dua">
+</div>
+
+<audio id="finalMusic" src="final-music.mp3"></audio>
+
+<script>
+const stages = [
+  // Stage 0 – Warning
+  {
+    text: "⚠️ WARNING<br>Candy… this is not a normal message.<br>Some answers will be easy, Candy. Others will require your heart.",
+    buttons: [{text: "I’m ready, Nayza", next: 1}]
+  },
+  // Question 1
+  {
+    text: "Candy, when Nayza goes quiet during an argument with you… what is really happening?",
+    options: [
+      {text: "He is tired of talking", guidance: "Not exactly… his silence is not distance from you, Candy. It is protection.", correct: false},
+      {text: "He doesn’t care anymore", guidance: "Not exactly… his silence is not distance from you, Candy. It is protection.", correct: false},
+      {text: "He is afraid his words might hurt Candy", guidance: "You see him clearly, Candy.", correct: true},
+      {text: "He is planning how to win the argument", guidance: "Not exactly… his silence is not distance from you, Candy. It is protection.", correct: false}
+    ],
+    next: 2
+  },
+  // Question 2
+  {
+    text: "Candy… what scares Nayza the most?",
+    options: [
+      {text: "Being alone", guidance: "His fear is not random loss, Candy. It is losing you because of his mistakes.", correct: false},
+      {text: "Losing Candy because of his own mistakes", guidance: "You see his fear, Candy.", correct: true},
+      {text: "Not being understood", guidance: "His fear is not random loss, Candy. It is losing you because of his mistakes.", correct: false},
+      {text: "Change", guidance: "His fear is not random loss, Candy. It is losing you because of his mistakes.", correct: false}
+    ],
+    next: 3
+  },
+  // Question 3
+  {
+    text: "Candy, what kind of woman does Nayza truly pray for?",
+    options: [
+      {text: "One who admires him", guidance: "Candy… Nayza seeks genuine love — especially from you.", correct: false},
+      {text: "One who is perfect", guidance: "Candy… Nayza seeks genuine love — especially from you.", correct: false},
+      {text: "One who loves him even with his shortcomings", guidance: "He seeks genuine love — especially from you, Candy.", correct: true},
+      {text: "One who never questions him", guidance: "Candy… Nayza seeks genuine love — especially from you.", correct: false}
+    ],
+    next: 4
+  },
+  // Question 4
+  {
+    text: "Candy… what pain does Nayza rarely show you?",
+    options: [
+      {text: "Jealousy", guidance: "Candy… his heart aches when his hands feel empty for you.", correct: false},
+      {text: "Not being able to give Candy everything she deserves", guidance: "His heart aches when he cannot give you all you deserve, Candy.", correct: true},
+      {text: "Being criticized", guidance: "Candy… his heart aches when his hands feel empty for you.", correct: false},
+      {text: "Being ignored", guidance: "Candy… his heart aches when his hands feel empty for you.", correct: false}
+    ],
+    next: 5
+  },
+  // Question 5
+  {
+    text: "Candy… to Nayza, marriage would mean:",
+    options: [
+      {text: "Responsibility", guidance: "Candy… he wants you by his side in everything.", correct: false},
+      {text: "Stability", guidance: "Candy… he wants you by his side in everything.", correct: false},
+      {text: "Doing life — every small and big thing — together with Candy", guidance: "He wants you by his side in everything, Candy.", correct: true},
+      {text: "Security", guidance: "Candy… he wants you by his side in everything.", correct: false}
+    ],
+    next: 6
+  },
+  // Question 6
+  {
+    text: "Candy… what flaw of Nayza frustrates you the most?",
+    options: [
+      {text: "Overthinking", guidance: "Candy… he is aware, and he is trying for you.", correct: false},
+      {text: "His stubbornness and forgetfulness", guidance: "He knows, Candy… and he is trying. Every little change is for you.", correct: true},
+      {text: "Jealousy", guidance: "Candy… he is aware, and he is trying for you.", correct: false},
+      {text: "Laziness", guidance: "Candy… he is aware, and he is trying for you.", correct: false}
+    ],
+    next: 7
+  },
+  // Question 7
+  {
+    text: "Candy… when Nayza thinks about the future, who does he see?",
+    options: [
+      {text: "A successful man", guidance: "Candy… you are always part of his vision. Try again.", correct: false},
+      {text: "Himself alone but strong", guidance: "Candy… you are always part of his vision. Try again.", correct: false},
+      {text: "Candy — as his wife, mother of his children, lifelong companion", guidance: "Candy… you were always in the picture. Every dream, every hope… with you.", correct: true},
+      {text: "A new chapter without attachment", guidance: "Candy… you are always part of his vision. Try again.", correct: false}
+    ],
+    next: 8
+  },
+  // Stage 8 – Final Build-up
+  {
+    text: "Candy… you have seen Nayza’s fears and flaws… one desire is hidden… it looks dangerous. Are you ready, Candy, to see it?",
+    buttons: [{text: "Show me", next: 9}]
+  },
+  // Stage 9 – Evil Illusion
+  {
+    text: "Some desires look sinful, Candy… Some intentions are misunderstood.\n\n[Pause]\nUnless they are written by Allah, Candy.",
+    buttons: [{text: "Open it", next: 10}]
+  },
+  // Stage 10 – Final Dua
+  {
+    final: true
+  }
+];
+
+let currentStage = 0;
+const textDiv = document.getElementById('text');
+const optionsDiv = document.getElementById('options');
+const finalDua = document.getElementById('finalDua');
+const finalMusic = document.getElementById('finalMusic');
+
+function showStage(stageIndex) {
+  const stage = stages[stageIndex];
+  textDiv.innerHTML = '';
+  optionsDiv.innerHTML = '';
+
+  if(stage.final) {
+    // Final Stage
+    finalDua.style.display = 'block';
+    finalMusic.play();
+    document.body.style.background = 'black';
+    return;
+  }
+
+  textDiv.innerHTML = stage.text.replace(/\n/g,'<br>');
+
+  if(stage.buttons){
+    stage.buttons.forEach(btn => {
+      const button = document.createElement('button');
+      button.className = 'button';
+      button.innerHTML = btn.text;
+      button.onclick = () => { showStage(btn.next); };
+      optionsDiv.appendChild(button);
+    });
+  }
+
+  if(stage.options){
+    stage.options.forEach(opt => {
+      const button = document.createElement('button');
+      button.className = 'button';
+      button.innerHTML = opt.text;
+      button.onclick = () => {
+        alert(opt.guidance);
+        if(opt.correct) showStage(stage.next);
+      };
+      optionsDiv.appendChild(button);
+    });
+  }
+}
+
+showStage(currentStage);
+</script>
+
+</body>
+</html>HT
